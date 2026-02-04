@@ -1,11 +1,17 @@
-from sqlalchemy import Column, String, ForeignKey
-from sqlalchemy.dialects.postgresql import UUID
-import uuid
-from .base import Base
+from sqlalchemy import Column, Integer, ForeignKey, DateTime, String
+from sqlalchemy.orm import relationship
+from sqlalchemy.sql import func
+from app.db import Base
 
 class Booking(Base):
     __tablename__ = "bookings"
-    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    user_id = Column(UUID(as_uuid=True), ForeignKey("users.id"))
-    flight_id = Column(UUID(as_uuid=True), ForeignKey("flights.id"))
-    status = Column(String, default="reserved")
+
+    id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    flight_id = Column(Integer, ForeignKey("flights.id"), nullable=False)
+
+    status = Column(String, default="PENDING")  # PENDING, CONFIRMED, CANCELLED
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    user = relationship("User")
+    flight = relationship("Flight")
